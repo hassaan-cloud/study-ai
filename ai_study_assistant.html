@@ -1,0 +1,381 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { display: flex; height: 620px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; background: var(--color-background-primary); }
+  .sidebar { width: 200px; border-right: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-header { padding: 16px 14px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .sidebar-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 8px; }
+  .sidebar-title i { font-size: 18px; color: #534AB7; }
+  .sidebar-subtitle { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 14px; font-size: 13px; cursor: pointer; color: var(--color-text-secondary); border-left: 2px solid transparent; transition: all 0.15s; }
+  .nav-item:hover { background: var(--color-background-primary); color: var(--color-text-primary); }
+  .nav-item.active { background: var(--color-background-primary); color: #534AB7; border-left-color: #534AB7; font-weight: 500; }
+  .nav-item i { font-size: 16px; width: 16px; }
+  .nav-section { padding: 8px 14px 4px; font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { padding: 12px 18px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; }
+  .topbar-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .topbar-sub { font-size: 12px; color: var(--color-text-tertiary); }
+  .content { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .upload-zone { border: 1.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.15s; }
+  .upload-zone:hover { border-color: #534AB7; background: #EEEDFE22; }
+  .upload-zone i { font-size: 28px; color: var(--color-text-tertiary); }
+  .upload-zone p { font-size: 13px; color: var(--color-text-secondary); margin-top: 6px; }
+  .upload-zone span { font-size: 11px; color: var(--color-text-tertiary); }
+  .note-input { width: 100%; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; font-family: var(--font-sans); resize: none; height: 120px; color: var(--color-text-primary); background: var(--color-background-primary); outline: none; }
+  .note-input:focus { border-color: #534AB7; box-shadow: 0 0 0 2px #534AB733; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; font-family: var(--font-sans); transition: all 0.15s; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+  .btn:hover { background: var(--color-background-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: #534AB7; color: white; border-color: #534AB7; }
+  .btn-primary:hover { background: #3C3489; border-color: #3C3489; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; }
+  .card-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .loader { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-text-secondary); padding: 10px 0; }
+  .spinner { width: 16px; height: 16px; border: 2px solid var(--color-border-tertiary); border-top-color: #534AB7; border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .result-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.7; white-space: pre-wrap; }
+  .quiz-q { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; margin-bottom: 10px; }
+  .quiz-q-text { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+  .quiz-option { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; color: var(--color-text-secondary); border: 0.5px solid transparent; transition: all 0.12s; margin-bottom: 4px; }
+  .quiz-option:hover { background: var(--color-background-primary); color: var(--color-text-primary); }
+  .quiz-option.selected { border-color: #534AB7; background: #EEEDFE; color: #3C3489; }
+  .quiz-option.correct { border-color: #1D9E75; background: #E1F5EE; color: #085041; }
+  .quiz-option.wrong { border-color: #D85A30; background: #FAECE7; color: #4A1B0C; }
+  .opt-letter { width: 18px; height: 18px; border-radius: 50%; border: 1px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; margin-top: 1px; }
+  .flashcard { perspective: 800px; cursor: pointer; }
+  .flashcard-inner { position: relative; width: 100%; height: 140px; transform-style: preserve-3d; transition: transform 0.4s; }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-face { position: absolute; inset: 0; border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flashcard-front { background: linear-gradient(135deg, #EEEDFE 0%, #AFA9EC22 100%); }
+  .flashcard-back { background: var(--color-background-secondary); transform: rotateY(180deg); }
+  .flashcard-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-tertiary); position: absolute; top: 10px; left: 14px; }
+  .flashcard-text { font-size: 14px; font-weight: 500; color: var(--color-text-primary); line-height: 1.5; }
+  .flash-nav { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 8px; }
+  .flash-counter { font-size: 12px; color: var(--color-text-tertiary); }
+  .explain-wrap { display: flex; gap: 8px; }
+  .explain-input { flex: 1; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 12px; font-size: 13px; font-family: var(--font-sans); color: var(--color-text-primary); background: var(--color-background-primary); outline: none; }
+  .explain-input:focus { border-color: #534AB7; }
+  .empty-state { text-align: center; padding: 32px 20px; color: var(--color-text-tertiary); }
+  .empty-state i { font-size: 32px; display: block; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; }
+  .score-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; }
+  .score-good { background: #E1F5EE; color: #085041; }
+  .score-ok { background: #FAEEDA; color: #633806; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title"><i class="ti ti-brain" aria-hidden="true"></i> StudyAI</div>
+      <div class="sidebar-subtitle">Your AI study partner</div>
+    </div>
+    <div class="nav-section">Input</div>
+    <div class="nav-item active" onclick="switchTab('notes')" id="nav-notes"><i class="ti ti-notes" aria-hidden="true"></i> My notes</div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item" onclick="switchTab('summary')" id="nav-summary"><i class="ti ti-list-details" aria-hidden="true"></i> Summary</div>
+    <div class="nav-item" onclick="switchTab('quiz')" id="nav-quiz"><i class="ti ti-checklist" aria-hidden="true"></i> Quiz me</div>
+    <div class="nav-item" onclick="switchTab('flashcards')" id="nav-flashcards"><i class="ti ti-cards" aria-hidden="true"></i> Flashcards</div>
+    <div class="nav-item" onclick="switchTab('explain')" id="nav-explain"><i class="ti ti-bulb" aria-hidden="true"></i> Explain this</div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">My notes</div>
+        <div class="topbar-sub" id="topbar-sub">Paste or type your study material below</div>
+      </div>
+      <div id="topbar-action"></div>
+    </div>
+    <div class="content" id="main-content">
+      <!-- injected by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+const TITLES = {
+  notes: ['My notes', 'Paste or type your study material below'],
+  summary: ['Summary', 'AI-generated summary of your notes'],
+  quiz: ['Quiz me', 'Test your understanding with AI-generated questions'],
+  flashcards: ['Flashcards', 'Tap a card to reveal the answer'],
+  explain: ['Explain this', 'Ask the AI to break down any concept'],
+};
+
+let notes = '';
+let currentTab = 'notes';
+let summaryCache = null;
+let quizCache = null;
+let flashCache = null;
+let quizAnswers = {};
+let quizRevealed = {};
+let flashIndex = 0;
+let flashFlipped = false;
+let explainHistory = [];
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('nav-' + tab).classList.add('active');
+  const [title, sub] = TITLES[tab];
+  document.getElementById('topbar-title').textContent = title;
+  document.getElementById('topbar-sub').textContent = sub;
+  renderTab();
+}
+
+function renderTab() {
+  const el = document.getElementById('main-content');
+  const action = document.getElementById('topbar-action');
+  action.innerHTML = '';
+  if (currentTab === 'notes') renderNotes(el);
+  else if (currentTab === 'summary') renderSummary(el, action);
+  else if (currentTab === 'quiz') renderQuiz(el, action);
+  else if (currentTab === 'flashcards') renderFlash(el, action);
+  else if (currentTab === 'explain') renderExplain(el);
+}
+
+function renderNotes(el) {
+  el.innerHTML = `
+    <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+      <i class="ti ti-upload" aria-hidden="true"></i>
+      <p>Drop a .txt file or click to upload</p>
+      <span>Or just type your notes below</span>
+      <input type="file" id="file-input" accept=".txt,.md" style="display:none" onchange="loadFile(event)">
+    </div>
+    <textarea class="note-input" id="note-area" placeholder="Paste your notes, textbook excerpt, or any study material here..." oninput="notes = this.value" style="height:280px">${notes}</textarea>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="notes = document.getElementById('note-area').value; alert('Notes saved! Now pick a tool from the sidebar.')">
+        <i class="ti ti-check" aria-hidden="true"></i> Save notes
+      </button>
+      <button class="btn btn-sm" onclick="document.getElementById('note-area').value=''; notes=''">
+        <i class="ti ti-trash" aria-hidden="true"></i> Clear
+      </button>
+    </div>
+  `;
+}
+
+function loadFile(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    notes = ev.target.result;
+    document.getElementById('note-area').value = notes;
+  };
+  r.readAsText(f);
+}
+
+function renderSummary(el, action) {
+  if (!notes.trim()) { el.innerHTML = emptyState('ti-notes', 'Add your notes first, then come back here'); return; }
+  if (summaryCache) {
+    el.innerHTML = `<div class="card"><div class="card-label">Summary</div><div class="result-text" id="sum-text">${escHtml(summaryCache)}</div></div>`;
+    action.innerHTML = `<button class="btn btn-sm" onclick="summaryCache=null; renderTab()"><i class="ti ti-refresh" aria-hidden="true"></i> Regenerate</button>`;
+    return;
+  }
+  el.innerHTML = `<div class="loader"><div class="spinner"></div> Generating summary…</div><div class="card"><div class="result-text" id="sum-text" style="color:var(--color-text-tertiary);font-style:italic;">Reading your notes…</div></div>`;
+  callClaude(`You are a study assistant. Summarize the following notes in a clear, concise way. Use plain text paragraphs — no markdown. Identify the key concepts, main ideas, and important details. Keep it under 250 words.\n\nNotes:\n${notes}`, (chunk) => {
+    summaryCache = chunk;
+    const t = document.getElementById('sum-text');
+    if (t) t.textContent = chunk;
+  }, (full) => {
+    summaryCache = full;
+    el.innerHTML = `<div class="card"><div class="card-label">Summary</div><div class="result-text">${escHtml(full)}</div></div>`;
+    action.innerHTML = `<button class="btn btn-sm" onclick="summaryCache=null; renderTab()"><i class="ti ti-refresh" aria-hidden="true"></i> Regenerate</button>`;
+  });
+}
+
+function renderQuiz(el, action) {
+  if (!notes.trim()) { el.innerHTML = emptyState('ti-notes', 'Add your notes first, then come back here'); return; }
+  if (quizCache) {
+    renderQuizUI(el, action);
+    return;
+  }
+  el.innerHTML = `<div class="loader"><div class="spinner"></div> Generating quiz questions…</div>`;
+  callClaudeJSON(`You are a study assistant. Create exactly 4 multiple-choice quiz questions based on these notes. Return ONLY a JSON array with no markdown, no backticks, and absolutely nothing else before or after. Each object must have: "question" (string), "options" (array of 4 strings labeled A) B) C) D)), "answer" (string, exactly one of "A", "B", "C", or "D"), "explanation" (string, 1 sentence). Notes:\n${notes}`, (data) => {
+    quizCache = data;
+    quizAnswers = {};
+    quizRevealed = {};
+    renderQuizUI(el, action);
+  }, () => {
+    el.innerHTML = emptyState('ti-mood-sad', 'Could not generate quiz. Try again.');
+    action.innerHTML = `<button class="btn btn-sm btn-primary" onclick="quizCache=null;renderTab()"><i class="ti ti-refresh" aria-hidden="true"></i> Retry</button>`;
+  });
+}
+
+function renderQuizUI(el, action) {
+  const allRevealed = quizCache.length > 0 && quizCache.every((_, i) => quizRevealed[i]);
+  let score = 0;
+  if (allRevealed) quizCache.forEach((q, i) => { if (quizAnswers[i] === q.answer) score++; });
+
+  let html = '';
+  if (allRevealed) {
+    const pct = Math.round((score / quizCache.length) * 100);
+    const cls = pct >= 75 ? 'score-good' : 'score-ok';
+    html += `<div class="card" style="display:flex;align-items:center;gap:10px;"><i class="ti ti-trophy" style="font-size:20px;color:#534AB7" aria-hidden="true"></i><span style="font-size:14px;font-weight:500">Score: ${score}/${quizCache.length}</span><span class="score-badge ${cls}">${pct}%</span></div>`;
+  }
+  quizCache.forEach((q, i) => {
+    const revealed = quizRevealed[i];
+    const chosen = quizAnswers[i];
+    html += `<div class="quiz-q"><div class="quiz-q-text">${i+1}. ${escHtml(q.question)}</div>`;
+    ['A','B','C','D'].forEach((letter, oi) => {
+      const opt = q.options[oi] || '';
+      let cls = 'quiz-option';
+      if (revealed) {
+        if (letter === q.answer) cls += ' correct';
+        else if (letter === chosen && chosen !== q.answer) cls += ' wrong';
+      } else if (letter === chosen) cls += ' selected';
+      const clickable = !revealed ? `onclick="pickAnswer(${i},'${letter}')"` : '';
+      html += `<div class="${cls}" ${clickable}><span class="opt-letter">${letter}</span>${escHtml(opt)}</div>`;
+    });
+    if (!revealed && chosen) {
+      html += `<div style="margin-top:8px"><button class="btn btn-sm btn-primary" onclick="revealAnswer(${i})">Check answer</button></div>`;
+    }
+    if (revealed) {
+      const correct = chosen === q.answer;
+      html += `<div style="margin-top:8px;font-size:12px;padding:8px 10px;border-radius:var(--border-radius-md);background:${correct?'#E1F5EE':'#FAECE7'};color:${correct?'#085041':'#4A1B0C'}">
+        <b>${correct ? '✓ Correct!' : '✗ Incorrect.'}</b> ${escHtml(q.explanation)}
+      </div>`;
+    }
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+  action.innerHTML = `<button class="btn btn-sm" onclick="quizCache=null;quizAnswers={};quizRevealed={};renderTab()"><i class="ti ti-refresh" aria-hidden="true"></i> New quiz</button>`;
+}
+
+function pickAnswer(qi, letter) {
+  quizAnswers[qi] = letter;
+  renderQuizUI(document.getElementById('main-content'), document.getElementById('topbar-action'));
+}
+
+function revealAnswer(qi) {
+  quizRevealed[qi] = true;
+  renderQuizUI(document.getElementById('main-content'), document.getElementById('topbar-action'));
+}
+
+function renderFlash(el, action) {
+  if (!notes.trim()) { el.innerHTML = emptyState('ti-notes', 'Add your notes first, then come back here'); return; }
+  if (flashCache) {
+    renderFlashUI(el, action);
+    return;
+  }
+  el.innerHTML = `<div class="loader"><div class="spinner"></div> Creating flashcards…</div>`;
+  callClaudeJSON(`You are a study assistant. Create exactly 6 flashcards from these notes. Return ONLY a JSON array — no markdown, no backticks, nothing before or after. Each object: "front" (concept/term, max 10 words), "back" (definition/explanation, max 40 words). Notes:\n${notes}`, (data) => {
+    flashCache = data;
+    flashIndex = 0;
+    flashFlipped = false;
+    renderFlashUI(el, action);
+  }, () => {
+    el.innerHTML = emptyState('ti-mood-sad', 'Could not generate flashcards. Try again.');
+    action.innerHTML = `<button class="btn btn-sm btn-primary" onclick="flashCache=null;renderTab()"><i class="ti ti-refresh" aria-hidden="true"></i> Retry</button>`;
+  });
+}
+
+function renderFlashUI(el, action) {
+  const card = flashCache[flashIndex];
+  const total = flashCache.length;
+  el.innerHTML = `
+    <div class="flashcard${flashFlipped?' flipped':''}" onclick="toggleFlash()" id="fcard">
+      <div class="flashcard-inner">
+        <div class="flashcard-face flashcard-front">
+          <span class="flashcard-label">Concept</span>
+          <div class="flashcard-text">${escHtml(card.front)}</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <span class="flashcard-label">Definition</span>
+          <div class="flashcard-text" style="font-size:13px;font-weight:400">${escHtml(card.back)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="flash-nav">
+      <button class="btn btn-sm" onclick="moveFlash(-1)" ${flashIndex===0?'disabled':''}><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+      <span class="flash-counter">${flashIndex+1} / ${total}</span>
+      <button class="btn btn-sm" onclick="moveFlash(1)" ${flashIndex===total-1?'disabled':''}><i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--color-text-tertiary);margin-top:6px">Tap card to flip</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:8px">
+      ${flashCache.map((c,i) => `<div onclick="jumpFlash(${i})" style="height:6px;border-radius:3px;cursor:pointer;background:${i===flashIndex?'#534AB7':'var(--color-border-tertiary)'};transition:background 0.2s"></div>`).join('')}
+    </div>
+  `;
+  action.innerHTML = `<button class="btn btn-sm" onclick="flashCache=null;renderTab()"><i class="ti ti-refresh" aria-hidden="true"></i> New cards</button>`;
+}
+
+function toggleFlash() { flashFlipped = !flashFlipped; renderFlashUI(document.getElementById('main-content'), document.getElementById('topbar-action')); }
+function moveFlash(d) { flashIndex = Math.max(0, Math.min(flashCache.length-1, flashIndex+d)); flashFlipped=false; renderFlashUI(document.getElementById('main-content'), document.getElementById('topbar-action')); }
+function jumpFlash(i) { flashIndex=i; flashFlipped=false; renderFlashUI(document.getElementById('main-content'), document.getElementById('topbar-action')); }
+
+function renderExplain(el) {
+  let histHtml = '';
+  explainHistory.forEach(h => {
+    histHtml += `<div class="card" style="margin-bottom:0"><div class="card-label" style="color:#534AB7">${escHtml(h.q)}</div><div class="result-text">${escHtml(h.a)}</div></div>`;
+  });
+  el.innerHTML = `
+    <h2 class="sr-only">Explain This — ask the AI to explain any concept</h2>
+    ${histHtml || '<div class="empty-state"><i class="ti ti-bulb" aria-hidden="true"></i><p>Ask about any concept, term, or idea</p></div>'}
+    <div id="explain-loading" style="display:none" class="loader"><div class="spinner"></div> Thinking…</div>
+    <div class="explain-wrap">
+      <input class="explain-input" id="explain-q" placeholder="e.g. What is photosynthesis?" onkeydown="if(event.key==='Enter')doExplain()">
+      <button class="btn btn-primary" onclick="doExplain()"><i class="ti ti-send" aria-hidden="true"></i></button>
+    </div>
+  `;
+}
+
+function doExplain() {
+  const q = document.getElementById('explain-q').value.trim();
+  if (!q) return;
+  const context = notes.trim() ? `The student's notes are:\n${notes}\n\n` : '';
+  document.getElementById('explain-loading').style.display = 'flex';
+  document.getElementById('explain-q').value = '';
+  const prompt = `You are a patient, expert tutor. ${context}Explain the following in simple, clear terms. Use an analogy if helpful. Keep your answer under 120 words. Plain text only, no markdown.\n\nConcept: ${q}`;
+  callClaude(prompt, () => {}, (full) => {
+    explainHistory.push({ q, a: full });
+    if (explainHistory.length > 5) explainHistory.shift();
+    renderExplain(document.getElementById('main-content'));
+  });
+}
+
+function emptyState(icon, msg) {
+  return `<div class="empty-state"><i class="ti ${icon}" aria-hidden="true"></i><p>${msg}</p></div>`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function callClaude(prompt, onChunk, onDone) {
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    onChunk(text);
+    onDone(text);
+  } catch(e) {
+    onDone('Error reaching AI. Please try again.');
+  }
+}
+
+async function callClaudeJSON(prompt, onSuccess, onError) {
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    let text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    text = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    const parsed = JSON.parse(text);
+    onSuccess(parsed);
+  } catch(e) {
+    onError(e);
+  }
+}
+
+renderTab();
+</script>
